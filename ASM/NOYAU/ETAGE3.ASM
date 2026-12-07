@@ -3822,7 +3822,7 @@ mov cl,98
 call affmsgsyst
 mov edx,ebp
 call affjournal
-mov cl,86   
+mov cl,87   
 call affmsgsyst
 jmp pascommande
 

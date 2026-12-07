@@ -2342,9 +2342,9 @@ jne finfonctionfichiererr
 
 
 cmp dword[bootsecteur+200h],"EFI "  ;on vérifie si la première partition est une partition de protection GPT
-jne maj_partition_mbr
+jne maj_partition_sans
 cmp dword[bootsecteur+204h],"PART"
-jne maj_partition_mbr
+jne maj_partition_sans
 
 ;***************************chargement des données de partitionnement de type GPT
 push ecx
@@ -2396,6 +2396,61 @@ jmp maj_partition_trie
 erreur_sff_maj_partition:
 call libmem
 jmp finfonctionfichiererr
+
+
+
+;************************test si le premier secteur est directement celui d'un SF connu
+maj_partition_sans:
+mov edi,zt_maj_descp  
+cmp dword[bootsecteur+36h],"FAT1"
+jne @f
+cmp dword[bootsecteur+3Ah],"6   "
+je maj_partition_sans_fat16
+@@:
+cmp dword[bootsecteur+52h],"FAT3"
+jne @f
+cmp dword[bootsecteur+56h],"2   "
+je maj_partition_sans_fat32
+@@:
+jmp maj_partition_mbr
+
+maj_partition_sans_fat16:
+mov byte[edi+0],5 ;type de la partition
+mov [edi+1],ch    ;lecteur de la partition
+jmp @f
+
+maj_partition_sans_fat32:
+mov byte[edi+0],6 ;type de partition
+mov [edi+1],ch    ;lecteur de la partition
+
+@@:
+xor eax,eax
+xor ecx,ecx
+mov byte[edi+2],0    ;code MBR
+mov [edi+04h],eax
+mov dword[edi+08h],0  ;lsb adresse de la partition
+mov dword[edi+0Ch],0  ;msb
+mov cx,[bootsecteur+13h]
+cmp ecx,0
+jne @f
+mov ecx,[bootsecteur+20h]
+@@:
+mov dword[edi+10h],ecx ;taille de la partition 
+mov [edi+14h],eax      ;msb de la taille de la partition
+mov [edi+18h],eax
+mov [edi+1Ch],eax
+mov [edi+20h],eax
+mov [edi+24h],eax
+mov [edi+28h],eax
+mov [edi+2Ch],eax
+mov [edi+30h],eax
+mov [edi+34h],eax
+mov [edi+38h],eax
+mov [edi+3Ch],eax
+add edi,40h
+jmp maj_partition_trie
+
+
 
 ;***************************chargement des données de partitionnement de type MBR
 maj_partition_mbr:
@@ -2593,7 +2648,7 @@ jmp ex_part_suite
 
 
 ;*************************************************************************************************************************
-ex_part_gpt:  ;extrait les informations type, adresse et taille d'une partition a partir d'une entrée de la table mbr
+ex_part_gpt:  ;extrait les informations type, adresse et taille d'une partition a partir d'une entrée de la table gpt
 	      ;gs:esi=entrée de la table mbr de la partition
 	      ;ds:edi=descripteur
 
@@ -3824,10 +3879,10 @@ mov dword[zt_clefusb+18h],0   ;vide
 mov dword[zt_clefusb+1Ch],0   ;vide
 mov dword[zt_clefusb+20h],0   ;vide
 
-pushad
-mov al,"a"
-call affcj
-popad
+;pushad
+;mov al,"a"
+;call affcj
+;popad
 
 ;envoie cbw
 mov al,[edx+dlu_adresse]
@@ -3839,10 +3894,10 @@ call sfusb_bulk        ;al=périphérique ah=endpoint+bit7=sens(0=in 1=out) ecx=qu
 cmp eax,0
 jne retente_lit_tailledisque_usb_boscsisf
 
-pushad
-mov al,"b"
-call affcj
-popad
+;pushad
+;mov al,"b"
+;call affcj
+;popad
 
 
 ;reçois donnée
@@ -3854,10 +3909,10 @@ call sfusb_bulk        ;al=périphérique ah=endpoint+bit7=sens(0=in 1=out) ecx=qu
 cmp eax,0
 jne retente_lit_tailledisque_usb_boscsisf
 
-pushad
-mov al,"c"
-call affcj
-popad
+;pushad
+;mov al,"c"
+;call affcj
+;popad
 
 
 ;reçois csw
@@ -3868,12 +3923,12 @@ mov edi,zt_clefusb+32
 call sfusb_bulk        ;al=périphérique ah=endpoint+bit7=sens(0=in 1=out) ecx=quantité de données ds:edi=adresse des données 
 cmp eax,0
 jne retente_lit_tailledisque_usb_boscsisf
+;!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!la ça merde....sans doute on as reçus le csw avant les données......!!!!!!!!!!!
 
-
-pushad
-mov al,"d"
-call affcj
-popad
+;pushad
+;mov al,"d"
+;call affcj
+;popad
 
 
 
@@ -3918,10 +3973,10 @@ call sfusb_bulk        ;al=périphérique ah=endpoint+bit7=sens(0=in 1=out) ecx=qu
 cmp eax,0
 jne retente_lit_tailledisque_usb_boscsisf
 
-pushad
-mov al,"e"
-call affcj
-popad
+;pushad
+;mov al,"e"
+;call affcj
+;popad
 
 
 ;reçois donnée
@@ -3933,10 +3988,10 @@ call sfusb_bulk        ;al=périphérique ah=endpoint+bit7=sens(0=in 1=out) ecx=qu
 cmp eax,0
 jne retente_lit_tailledisque_usb_boscsisf
 
-pushad
-mov al,"f"
-call affcj
-popad
+;pushad
+;mov al,"f"
+;call affcj
+;popad
 
 
 ;reçois csw
@@ -3948,10 +4003,10 @@ call sfusb_bulk        ;al=périphérique ah=endpoint+bit7=sens(0=in 1=out) ecx=qu
 cmp eax,0
 jne retente_lit_tailledisque_usb_boscsisf
 
-pushad
-mov al,"g"
-call affcj
-popad
+;pushad
+;mov al,"g"
+;call affcj
+;popad
 
 
 
@@ -3967,10 +4022,10 @@ cmp  byte[zt_clefusb+44],0 ;est ce que le code d'erreur est ok?
 jne erreur_lit_tailledisque_usb_boscsisf
 
 
-pushad
-mov al,"h"
-call affcj
-popad
+;pushad
+;mov al,"h"
+;call affcj
+;popad
 
 
 mov ebx,[zt_clefusb+64] ;lsb taille
@@ -4027,6 +4082,8 @@ call sfusb_bulk        ;al=périphérique ah=endpoint+bit7=sens(0=in 1=out) ecx=qu
 cmp eax,0
 jne erreur_lit_tailledisque_usb_boscsisf
 
+;!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!la aussi ça merde.....purquoi????....!!!!!!!!!!!
+
 
 pushad
 mov al,"j"
@@ -4059,13 +4116,16 @@ call sfusb_bulk        ;al=périphérique ah=endpoint+bit7=sens(0=in 1=out) ecx=qu
 cmp eax,0
 je boucle_lit_tailledisque_usb_boscsisf
 
+;!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!la ça merde....sans doute on as reçus le csw avant les données......!!!!!!!!!!!
+
+
+erreur_lit_tailledisque_usb_boscsisf:
 pushad
-mov al,"L"
+mov al,"w"
 call affcj
 popad
 
 
-erreur_lit_tailledisque_usb_boscsisf:
 mov eax,cer_parami
 ret
 

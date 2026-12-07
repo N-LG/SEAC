@@ -84,6 +84,7 @@ out dx,ax
 test ax,1
 jz uhci_supp_periph_usb
 
+
 mov ax,06h      ;raz du bit status change
 out dx,ax 
 mov eax,[cptsf]
@@ -1070,6 +1071,7 @@ cmp cl,0
 je suite_active_config_usb
 dec cl
 jmp boucle_config_bulkonly_usb
+
 
 
 

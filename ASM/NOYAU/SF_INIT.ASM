@@ -898,13 +898,13 @@ mov [esi+dcu_pci],eax  ;coordonnée PCI
 ;réserve adresse de base
 mov eax,[esi+dcu_pci]
 add eax,8
-;push ebx
+push ebx
 call resmempci
-;mov eax,ebx
-;pop ebx
+mov eax,ebx
+pop ebx
 cmp ecx,0
 jz pasctrl
-;sub eax,100000h
+sub eax,100000h
 mov [esi+dcu_es],eax
 
 
@@ -915,7 +915,7 @@ add eax,4
 out dx,eax
 mov dx,0CFCh
 mov eax,406h   ;command + status register (406=bus master+memory space+irq desactive)
-;out dx,eax
+out dx,eax
 
 
 
@@ -938,7 +938,7 @@ add [esi+dcu_es],eax
 
 
 
-;call init_ehci    ;voir SF_USM.ASM
+call init_ehci    ;voir SF_USM.ASM
 jmp fin_init_ctrl
 
 
